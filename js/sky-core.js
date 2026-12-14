@@ -1,6 +1,10 @@
 // ===== const TONE_DESAT =====
 const TONE_DESAT = 0.08;
 
+function tr(key, vars) {
+  return window.SkyI18n ? SkyI18n.t(key, vars) : key;
+}
+
 // ===== const SKY_LIGHT_DIR =====
 const SKY_LIGHT_DIR = (() => {
   // lightYaw=-2.0344439358, lightPitch=-0.52
@@ -667,7 +671,7 @@ async function loadAnimation(entry, index, silent, staticPose) {
       animState.pack = null; animState.decoded = null;
       animState.curIndex = -1; animState.playing = false;
       updateAnimUI();
-      if (!silent) toast(`该动画骨架与当前角色不匹配（命中 ${Math.round(hitRate*100)}%），已跳过`, true);
+      if (!silent) toast(tr('toast.animationMismatch', { rate: Math.round(hitRate * 100) }), true);
       return;
     }
     for (let pi = 0; pi < animState.skinnedParts.length; pi++) {
@@ -676,10 +680,10 @@ async function loadAnimation(entry, index, silent, staticPose) {
     applyAnimFrame(0);
     animState.playing = staticPose ? false : (animState.frameCount > 1);
     updateAnimUI();
-    if (!silent) toast(`动画：${animState.name}（${ap.boneCount} 骨 / ${animState.frameCount} 帧）`);
+    if (!silent) toast(tr('toast.animation', { name: animState.name, bones: ap.boneCount, frames: animState.frameCount }));
   } catch (e) {
     console.error('动画加载失败', e);
-    if (!silent) toast('动画加载失败：' + (e.message || e), true);
+    if (!silent) toast(tr('toast.animationFailed', { error: e.message || e }), true);
   }
 }
 
@@ -870,7 +874,7 @@ async function loadDressCharacter() {
   }
   setView('reset');
   hintEl.style.display = 'none';
-  toast(`已组合 ${loaded}/${total} 个部件`);
+  toast(tr('toast.partsBuilt', { loaded, total }));
   // 默认摆站姿：还没加载过任何动画时，自动套用第一个站姿（用户仍可在下拉里换）。
   // 道具挂点也依赖动画骨架，套站姿后背饰才会到背后。
   if (!animState.pack && skinned.length) {
