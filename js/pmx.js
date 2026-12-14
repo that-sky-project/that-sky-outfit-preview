@@ -42,7 +42,7 @@ function pmxWriter() {
 
 async function exportPMX() {
   const parts = expCollectParts();
-  if (!parts.length) { alert('当前没有可导出的模型'); return; }
+  if (!parts.length) { alert(tr('export.noModel')); return; }
   const G = -1 / 15;
   const groupM = new Float32Array([G, 0, 0, 0, 0, 1 / 15, 0, 0, 0, 0, G, 0, 0, 0, 0, 1]);
 

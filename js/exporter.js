@@ -1,6 +1,10 @@
 /* ===== exporter.js — 当前穿搭导出为 OBJ(+MTL+PNG zip) 或 GLB ===== */
 'use strict';
 
+function tr(key, vars) {
+  return window.SkyI18n ? SkyI18n.t(key, vars) : key;
+}
+
 /* ---------- 矩阵工具（列主序 4x4，与 three.js / GLSL 一致） ---------- */
 function expMul4(a, b) {
   const r = new Float32Array(16);
@@ -450,7 +454,7 @@ function expNum(n) {
 
 async function exportOBJ() {
   const parts = expCollectParts();
-  if (!parts.length) { alert('当前没有可导出的模型'); return; }
+  if (!parts.length) { alert(tr('export.noModel')); return; }
   const baked = [];
   const texFiles = new Map();
   let texIdx = 0;
@@ -517,7 +521,7 @@ async function exportOBJ() {
  * ================================================================ */
 async function exportGLB() {
   const parts = expCollectParts();
-  if (!parts.length) { alert('当前没有可导出的模型'); return; }
+  if (!parts.length) { alert(tr('export.noModel')); return; }
   const baked = [];
   for (const mesh of parts) baked.push({ b: expBakeMesh(mesh), mesh });
 
@@ -664,7 +668,7 @@ async function exportGLB() {
  * ================================================================ */
 async function exportGLBSkinned() {
   const parts = expCollectParts();
-  if (!parts.length) { alert('当前没有可导出的模型'); return; }
+  if (!parts.length) { alert(tr('export.noModel')); return; }
   const G = -1 / 15;
   const groupM = new Float32Array([G, 0, 0, 0, 0, 1 / 15, 0, 0, 0, 0, G, 0, 0, 0, 0, 1]);
 

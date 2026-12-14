@@ -1,5 +1,9 @@
-/* ===== features.js — 自由光影调节 / 分类栏滚轮横滚 / 导出按钮 ===== */
+/* ===== features.js — free lighting / category rail wheel scroll / export buttons ===== */
 'use strict';
+
+function tr(key, vars) {
+  return window.SkyI18n ? SkyI18n.t(key, vars) : key;
+}
 
 /* ---------- 分类栏：滚轮横向滚动（解决“无法选择后方选项”） ---------- */
 (function () {
@@ -84,15 +88,15 @@ function syncLightFromScene() {
 
 /* ---------- 构建光影面板 ---------- */
 const LIGHT_ROWS = [
-  { k: 'ambientInt', label: '环境光强度', type: 'range', min: 0, max: 2, step: 0.05 },
-  { k: 'keyInt', label: '主光强度', type: 'range', min: 0, max: 5, step: 0.1 },
-  { k: 'key', label: '主光颜色', type: 'color' },
-  { k: 'az', label: '主光方位角', type: 'range', min: 0, max: 360, step: 1, unit: '°' },
-  { k: 'el', label: '主光仰角', type: 'range', min: 0, max: 90, step: 1, unit: '°' },
-  { k: 'fillInt', label: '补光强度', type: 'range', min: 0, max: 3, step: 0.05 },
-  { k: 'fill', label: '补光颜色', type: 'color' },
-  { k: 'ambient', label: '环境光颜色', type: 'color' },
-  { k: 'bg', label: '背景色', type: 'color' },
+  { k: 'ambientInt', labelKey: 'lighting.ambientIntensity', type: 'range', min: 0, max: 2, step: 0.05 },
+  { k: 'keyInt', labelKey: 'lighting.keyIntensity', type: 'range', min: 0, max: 5, step: 0.1 },
+  { k: 'key', labelKey: 'lighting.keyColor', type: 'color' },
+  { k: 'az', labelKey: 'lighting.keyAzimuth', type: 'range', min: 0, max: 360, step: 1, unit: '°' },
+  { k: 'el', labelKey: 'lighting.keyElevation', type: 'range', min: 0, max: 90, step: 1, unit: '°' },
+  { k: 'fillInt', labelKey: 'lighting.fillIntensity', type: 'range', min: 0, max: 3, step: 0.05 },
+  { k: 'fill', labelKey: 'lighting.fillColor', type: 'color' },
+  { k: 'ambient', labelKey: 'lighting.ambientColor', type: 'color' },
+  { k: 'bg', labelKey: 'lighting.background', type: 'color' },
 ];
 let lightPanelEl = null;
 
@@ -102,9 +106,9 @@ function buildLightPanel() {
   panel.className = 'wiki-light-panel';
   panel.id = 'lightPanel';
   panel.hidden = true;
-  let html = '<div class="wiki-light-head">光影调节<button id="btnLightClose" class="wiki-light-close" title="关闭">×</button></div>';
+  let html = `<div class="wiki-light-head">${tr('lighting.title')}<button id="btnLightClose" class="wiki-light-close" title="${tr('lighting.close')}">×</button></div>`;
   for (const r of LIGHT_ROWS) {
-    html += `<div class="wiki-light-row"><label>${r.label}</label>`;
+    html += `<div class="wiki-light-row"><label>${tr(r.labelKey)}</label>`;
     if (r.type === 'range') {
       html += `<input type="range" data-k="${r.k}" min="${r.min}" max="${r.max}" step="${r.step}"><span class="wiki-light-val" data-v="${r.k}"></span>`;
     } else {
@@ -113,8 +117,8 @@ function buildLightPanel() {
     html += '</div>';
   }
   html += `<div class="wiki-light-actions">
-    <button id="btnLightSync" class="wiki-light-btn">同步当前预设</button>
-    <button id="btnLightReset" class="wiki-light-btn">重置</button>
+    <button id="btnLightSync" class="wiki-light-btn">${tr('lighting.sync')}</button>
+    <button id="btnLightReset" class="wiki-light-btn">${tr('lighting.reset')}</button>
   </div>`;
   panel.innerHTML = html;
   document.body.appendChild(panel);
@@ -151,9 +155,26 @@ function updateLightPanel() {
   });
 }
 
-/* ---------- 绑定入口 ---------- */
-function initFeatures() {
+function rebuildLightPanel() {
+  const wasOpen = !!(lightPanelEl && !lightPanelEl.hidden);
+  if (lightPanelEl) {
+    lightPanelEl.remove();
+    lightPanelEl = null;
+  }
   buildLightPanel();
+  if (wasOpen && lightPanelEl) {
+    lightPanelEl.hidden = false;
+    updateLightPanel();
+  }
+}
+
+/* ---------- 绑定入口 ---------- */
+async function initFeatures() {
+  if (window.SkyI18n) {
+    try { await SkyI18n.ready; } catch (error) { console.error('[i18n]', error); }
+  }
+  buildLightPanel();
+  if (window.SkyI18n) SkyI18n.onChange(() => rebuildLightPanel());
   const btnLight = document.getElementById('btnLight');
   if (btnLight) {
     btnLight.addEventListener('click', () => {

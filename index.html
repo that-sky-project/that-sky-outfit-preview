@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SKY试衣间</title>
+<title>SKY Wardrobe — Sky Outfit Builder</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231C2119'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23E8E2D0' font-family='serif'%3E%E6%9E%83%3C/text%3E%3C/svg%3E">
 <style>
 /* ============================================================
@@ -89,6 +89,36 @@ a { color: var(--wiki-focus); }
   padding: 4px 10px;
 }
 .wiki-stat-pill b { color: var(--wiki-text); font-weight: 600; }
+.wiki-lang-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  border: 1px solid rgba(232,226,208,.14);
+  background: var(--wiki-panel);
+  border-radius: 99px;
+  padding: 2px 7px;
+}
+.wiki-lang-pill .wiki-lang-icon { font-size: 11px; opacity: .72; }
+.wiki-lang-pill select {
+  appearance: none; -webkit-appearance: none;
+  border: 0; background: transparent; color: var(--wiki-text);
+  font: inherit; font-size: 11px; cursor: pointer; outline: none;
+  padding-right: 2px;
+}
+.wiki-lang-pill select option { background: #1c2119; color: #e8e2d0; }
+
+/* Transient status message */
+.wiki-toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 12px);
+  z-index: 100; max-width: min(520px, calc(100vw - 32px));
+  padding: 8px 14px; border-radius: 6px;
+  border: 1px solid rgba(232,226,208,.22);
+  background: rgba(17,16,14,.94); color: var(--wiki-text);
+  font-size: 12px; line-height: 1.45; text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .18s, transform .18s, visibility .18s;
+}
+.wiki-toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.wiki-toast.is-error { border-color: rgba(178,58,46,.65); color: #f0c9c2; }
 
 /* ── 主布局 ── */
 .wiki-cosm-layout {
@@ -569,11 +599,16 @@ a { color: var(--wiki-focus); }
 
 /* 移动端 */
 @media (max-width: 768px) {
-  .wiki-head { display: none; } /* 手机 3D 全屏：隐藏头部栏 */
-  .wiki-head-stats { display: none; }
-  .wiki-head-mark { font-size: 16px; }
-  .wiki-head-title { font-size: 13px; }
-  .wiki-head-sub { display: none; }
+  /* 手机 3D 全屏：页头不占布局高度，仅保留语言/着色切换 */
+  .wiki-head {
+    position: absolute; top: 42px; right: 8px; z-index: 24;
+    display: block; padding: 0; border: 0; background: transparent;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    pointer-events: none;
+  }
+  .wiki-head-mark, .wiki-head-titles,
+  .wiki-head-stats > .wiki-stat-pill, .wiki-head-coin { display: none; }
+  .wiki-head-stats { display: flex; margin-left: 0; gap: 6px; pointer-events: auto; }
   .wiki-cosm-layout { padding: 0; flex-direction: column; }
   .wiki-cosm-stage { width: 100%; gap: 0; flex: 1; min-height: 0; }
   .wiki-cosm-main { position: relative; flex: 1; min-height: 0; }
@@ -613,15 +648,23 @@ a { color: var(--wiki-focus); }
 <header class="wiki-head">
   <div class="wiki-head-mark"><img class="wiki-head-logo" src="icons/UiMenuBuffBoat_100.png" alt="SKY"></div>
   <div class="wiki-head-titles">
-    <div class="wiki-head-title">SKY试衣间</div>
-    <div class="wiki-head-sub">Children of the Light — 本地模型直载，无需导入安装包</div>
+    <div class="wiki-head-title" data-i18n="app.title">SKY Wardrobe</div>
+    <div class="wiki-head-sub" data-i18n="app.subtitle">Children of the Light — local models, no game install required</div>
   </div>
   <div class="wiki-head-stats">
     <span class="wiki-stat-pill" id="statFps">FPS <b id="fpsLabel">0</b></span>
-    <span class="wiki-stat-pill" id="statItems">物品 <b id="catCount">…</b></span>
-    <span class="wiki-stat-pill">模型 <b>1029</b></span>
-    <span class="wiki-stat-pill">环境 <b id="envLabel">白天</b></span>
-    <img class="wiki-head-coin" src="icons/UiMenuCurrencyColorWhiteSymbol_100.png" alt="货币">
+    <span class="wiki-stat-pill" id="statItems"><span data-i18n="stats.items">Items</span> <b id="catCount">…</b></span>
+    <span class="wiki-stat-pill"><span data-i18n="stats.models">Models</span> <b>1029</b></span>
+    <span class="wiki-stat-pill"><span data-i18n="stats.environment">Environment</span> <b id="envLabel" data-i18n="environment.day">Day</b></span>
+    <label class="wiki-lang-pill" data-i18n-title="language.label" title="Language">
+      <span class="wiki-lang-icon" aria-hidden="true">🌐</span>
+      <select id="langSelect" data-i18n-aria-label="language.label" aria-label="Language">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+        <option value="zh-CN">中文</option>
+      </select>
+    </label>
+    <img class="wiki-head-coin" src="icons/UiMenuCurrencyColorWhiteSymbol_100.png" alt="">
   </div>
 </header>
 
@@ -633,33 +676,33 @@ a { color: var(--wiki-focus); }
       <div class="wiki-cosm-viewport">
         <canvas id="canvas"></canvas>
         <div class="wiki-stage-tools" id="stageTools">
-          <button id="btnTools" class="wiki-view-btn wiki-view-btn--tools" title="折叠 / 展开工具栏">▾</button>
-          <button id="btnEnv" class="wiki-view-btn wiki-view-btn--env is-day" title="切换环境光照预设">🌗</button>
-          <button id="btnLight" class="wiki-view-btn wiki-view-btn--light" title="自由调节光影">☀</button>
-          <button id="btnSpin" class="wiki-view-btn is-active" title="旋转/停止">⟳</button>
-          <button id="btnReset" class="wiki-view-btn" title="重置视角">◎</button>
-          <button id="btnAspect" class="wiki-view-btn" title="横竖版切换">⛶</button>
-          <button id="btnExportObj" class="wiki-view-btn wiki-view-btn--label" title="导出当前穿搭为 OBJ（含贴图，zip）">导出OBJ</button>
-          <button id="btnExportGlb" class="wiki-view-btn wiki-view-btn--label" title="导出当前穿搭为带骨骼 GLB（当前站姿，可编辑）">导出GLB</button>
-           <button id="btnExportPmx" class="wiki-view-btn wiki-view-btn--label" title="导出当前穿搭为 MMD PMX（含骨骼，zip）">导出PMX</button>
+          <button id="btnTools" class="wiki-view-btn wiki-view-btn--tools" data-i18n-title="toolbar.collapse" title="Collapse / expand toolbar">▾</button>
+          <button id="btnEnv" class="wiki-view-btn wiki-view-btn--env is-day" data-i18n-title="toolbar.environment" title="Cycle environment lighting preset">🌗</button>
+          <button id="btnLight" class="wiki-view-btn wiki-view-btn--light" data-i18n-title="toolbar.lighting" title="Adjust lighting">☀</button>
+          <button id="btnSpin" class="wiki-view-btn is-active" data-i18n-title="toolbar.rotate" title="Rotate / stop">⟳</button>
+          <button id="btnReset" class="wiki-view-btn" data-i18n-title="toolbar.resetView" title="Reset view">◎</button>
+          <button id="btnAspect" class="wiki-view-btn" data-i18n-title="toolbar.aspect" title="Toggle portrait / landscape">⛶</button>
+          <button id="btnExportObj" class="wiki-view-btn wiki-view-btn--label" data-i18n="toolbar.exportObjShort" data-i18n-title="toolbar.exportObj" title="Export current outfit as OBJ (textures, zip)">OBJ</button>
+          <button id="btnExportGlb" class="wiki-view-btn wiki-view-btn--label" data-i18n="toolbar.exportGlbShort" data-i18n-title="toolbar.exportGlb" title="Export current outfit as skinned GLB (current pose, editable)">GLB</button>
+          <button id="btnExportPmx" class="wiki-view-btn wiki-view-btn--label" data-i18n="toolbar.exportPmxShort" data-i18n-title="toolbar.exportPmx" title="Export current outfit as MMD PMX (bones, zip)">PMX</button>
         </div>
-        <div class="wiki-stage-hint">拖拽旋转 · 滚轮缩放 · 右键平移</div>
+        <div class="wiki-stage-hint" data-i18n="stage.hint">Drag to rotate · Scroll to zoom · Right-drag to pan</div>
         <div class="wiki-viewport-loading">
           <div class="wiki-loading-ring"></div>
-          <div class="wiki-loading-text">正在穿衣服… <b>构建角色模型</b></div>
+          <div class="wiki-loading-text"><span data-i18n="stage.loading">Dressing up…</span> <b data-i18n="stage.loadingBuild">Building character</b></div>
         </div>
       </div>
 
       <!-- 右侧面板 -->
       <aside class="wiki-sky-panel">
         <div class="wiki-panel-head">
-          <span class="wiki-panel-title">服装</span>
+          <span class="wiki-panel-title" data-i18n="panel.title">Outfit</span>
           <span class="wiki-panel-count" id="panelCount">0</span>
-          <button id="btnHidePanel" class="wiki-btn-hide-panel" title="隐藏面板">×</button>
+          <button id="btnHidePanel" class="wiki-btn-hide-panel" data-i18n-title="panel.hide" title="Hide panel">×</button>
         </div>
         <div class="wiki-cat-bar"></div>
         <div class="wiki-search">
-          <input class="wiki-search-input" type="search" placeholder="搜索物品…" autocomplete="off">
+          <input class="wiki-search-input" type="search" data-i18n-placeholder="search.placeholder" placeholder="Search items…" autocomplete="off">
         </div>
         <div class="wiki-icon-grid"></div>
         <div class="wiki-worn-wrap">
@@ -668,20 +711,21 @@ a { color: var(--wiki-focus); }
       </aside>
 
       <!-- 手机端：面板隐藏后的展开按钮 -->
-      <button id="btnShowPanel" class="wiki-btn-show-panel" title="打开衣柜"><img src="icons/UiOutfitPropHarp_100.png" alt="衣柜"> 衣柜</button>
+      <button id="btnShowPanel" class="wiki-btn-show-panel" data-i18n-title="panel.show" title="Open wardrobe"><img src="icons/UiOutfitPropHarp_100.png" alt=""> <span data-i18n="panel.wardrobe">Wardrobe</span></button>
 
     </div>
   </section>
 </main>
 
+<script src="js/i18n.js?v=20261214a"></script>
 <script src="js/three.min.js?v=20260909dj"></script>
 <script src="js/OrbitControls.js?v=20260909dj"></script>
 <script src="js/mesh.js?v=20260909dj"></script>
 <script src="js/tex.js?v=20260909dj"></script>
-<script src="js/sky-core.js?v=20260909dj"></script>
-<script src="js/wardrobe.js?v=20260909dj"></script>
-<script src="js/exporter.js?v=20260909dj"></script>
-<script src="js/pmx.js?v=20260909dj"></script>
-<script src="js/features.js?v=20260909dj"></script>
+<script src="js/sky-core.js?v=20261214a"></script>
+<script src="js/wardrobe.js?v=20261214a"></script>
+<script src="js/exporter.js?v=20261214a"></script>
+<script src="js/pmx.js?v=20261214a"></script>
+<script src="js/features.js?v=20261214a"></script>
 </body>
 </html>

@@ -27,17 +27,39 @@ const W = {
 
 /* ---------- 分类（第三个 HTML 的顺序与图标） ---------- */
 const CAT_ORDER = [
-  { id: 'body',  icon: 'UiOutfitBodyClassicPants',      iconFile: 'UiOutfitBodyClassicPants_100.png',      label: '身体' },
-  { id: 'feet',  icon: 'UiOutfitFeetAP10Overalls',      iconFile: 'UiOutfitFeetAP10Overalls_100.png',      label: '鞋' },
-  { id: 'mask',  icon: 'UiOutfitMaskBasic',             iconFile: 'UiOutfitMaskBasic_100.png',             label: '面具' },
-  { id: 'face',  icon: 'UiOutfitMaskAP07Sunglasses',    iconFile: 'UiOutfitFaceAP28RoundGlasses_100.png',  label: '脸' },
-  { id: 'neck',  icon: 'UiOutfitNeckAP07BowTie',        iconFile: 'UiOutfitNeckAP07BowTie_100.png',        label: '颈饰' },
-  { id: 'hair',  icon: 'UiOutfitHairBraidSideSmall',    iconFile: 'UiOutfitHairBraidSideSmall_100.png',    label: '发型' },
-  { id: 'hat',   icon: 'UiOutfitHatAP24ClassicEars',    iconFile: 'UiOutfitHatAP24ClassicEars_100.png',    label: '帽子' },
-  { id: 'horn',  icon: 'UiOutfitHornAP09Yeti',          iconFile: 'UiOutfitHornAP09Yeti_100.png',          label: '头饰' },
-  { id: 'wing',  icon: 'UiOutfitCape',                  iconFile: 'UiOutfitCape_30003030.png',             label: '斗篷' },
+  { id: 'body',  icon: 'UiOutfitBodyClassicPants',      iconFile: 'UiOutfitBodyClassicPants_100.png',      labelKey: 'category.body' },
+  { id: 'feet',  icon: 'UiOutfitFeetAP10Overalls',      iconFile: 'UiOutfitFeetAP10Overalls_100.png',      labelKey: 'category.feet' },
+  { id: 'mask',  icon: 'UiOutfitMaskBasic',             iconFile: 'UiOutfitMaskBasic_100.png',             labelKey: 'category.mask' },
+  { id: 'face',  icon: 'UiOutfitMaskAP07Sunglasses',    iconFile: 'UiOutfitFaceAP28RoundGlasses_100.png',  labelKey: 'category.face' },
+  { id: 'neck',  icon: 'UiOutfitNeckAP07BowTie',        iconFile: 'UiOutfitNeckAP07BowTie_100.png',        labelKey: 'category.neck' },
+  { id: 'hair',  icon: 'UiOutfitHairBraidSideSmall',    iconFile: 'UiOutfitHairBraidSideSmall_100.png',    labelKey: 'category.hair' },
+  { id: 'hat',   icon: 'UiOutfitHatAP24ClassicEars',    iconFile: 'UiOutfitHatAP24ClassicEars_100.png',    labelKey: 'category.hat' },
+  { id: 'horn',  icon: 'UiOutfitHornAP09Yeti',          iconFile: 'UiOutfitHornAP09Yeti_100.png',          labelKey: 'category.horn' },
+  { id: 'wing',  icon: 'UiOutfitCape',                  iconFile: 'UiOutfitCape_30003030.png',             labelKey: 'category.wing' },
   // 背饰（道具）分类已按用户要求移除
 ];
+
+function tr(key, vars) {
+  return window.SkyI18n ? SkyI18n.t(key, vars) : key;
+}
+
+let _toastTimer = 0;
+function toast(message, isError) {
+  let el = document.getElementById('skyToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'skyToast';
+    el.className = 'wiki-toast';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    document.body.appendChild(el);
+  }
+  el.textContent = String(message || '');
+  el.classList.toggle('is-error', !!isError);
+  el.classList.add('is-visible');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2800);
+}
 
 /* ---------- 环境预设（第三个 HTML 的天空衣柜灯光） ---------- */
 const ENV_PRESETS = {
@@ -45,25 +67,25 @@ const ENV_PRESETS = {
     bg: 0x2b2431, fog: { color: 0x40323c, near: 3, far: 14 },
     ambient: 0x616b85, ambientInt: 0.55,
     dir: 0xff8c47, dirInt: 1.15, dirPos: [-5, 7, -6],
-    dir2: 0x5973b3, dir2Int: 0.32, label: '黎明',
+    dir2: 0x5973b3, dir2Int: 0.32, labelKey: 'environment.dawn',
   },
   day: {
     bg: 0x4a6072, fog: null,
     ambient: 0x808c94, ambientInt: 0.6,
     dir: 0xfff2dc, dirInt: 1.5, dirPos: [-4, 8, -5],
-    dir2: 0x7ab3e6, dir2Int: 0.5, label: '白天',
+    dir2: 0x7ab3e6, dir2Int: 0.5, labelKey: 'environment.day',
   },
   afternoon: {
     bg: 0x54473a, fog: { color: 0x4a3c30, near: 3.5, far: 16 },
     ambient: 0x6b666b, ambientInt: 0.5,
     dir: 0xffad59, dirInt: 1.35, dirPos: [5, 6, -4],
-    dir2: 0x617ab3, dir2Int: 0.34, label: '午后',
+    dir2: 0x617ab3, dir2Int: 0.34, labelKey: 'environment.afternoon',
   },
   night: {
     bg: 0x0d1122, fog: { color: 0x11162b, near: 3, far: 15 },
     ambient: 0x384061, ambientInt: 0.38,
     dir: 0x7394ff, dirInt: 0.85, dirPos: [-4, 7, -5],
-    dir2: 0x334073, dir2Int: 0.25, label: '夜晚',
+    dir2: 0x334073, dir2Int: 0.25, labelKey: 'environment.night',
   },
 };
 const ENV_ORDER = ['dawn', 'day', 'afternoon', 'night'];
@@ -80,7 +102,7 @@ const dom = {
 /* ---------- 数据加载 ---------- */
 async function loadData() {
   const r = await fetch('data/outfitdefs.min.json', { cache: 'no-cache' });
-  if (!r.ok) throw new Error('outfitdefs 加载失败 ' + r.status);
+  if (!r.ok) throw new Error(tr('error.outfitDefs', { status: r.status }));
   W.data = await r.json();
   // 过滤 NPC 技术资产（对齐第三个 HTML）
   for (const slot of W.data.slots) {
@@ -99,7 +121,7 @@ async function fetchBytes(url) {
   if (fetchCache.has(url)) return fetchCache.get(url);
   const p = (async () => {
     const r = await fetch(url);
-    if (!r.ok) throw new Error('加载失败 ' + url + ' ' + r.status);
+    if (!r.ok) throw new Error(tr('error.asset', { url, status: r.status }));
     return new Uint8Array(await r.arrayBuffer());
   })().catch(e => { fetchCache.delete(url); throw e; });
   fetchCache.set(url, p);
@@ -112,7 +134,7 @@ async function loadMeshParsed(meshFile) {
   const p = (async () => {
     const raw = await fetchBytes('meshes/' + meshFile);
     const data = readMesh(raw, meshFile);
-    if (!data.vertices || !data.vertices.length) throw new Error(meshFile + ' 无几何');
+    if (!data.vertices || !data.vertices.length) throw new Error(tr('error.noGeometry', { mesh: meshFile }));
     return data;
   })().catch(e => { meshParseCache.delete(meshFile); throw e; });
   meshParseCache.set(meshFile, p);
@@ -456,7 +478,7 @@ function applyEnv(preset) {
       }
     });
   }
-  if (dom.envLabel) dom.envLabel.textContent = p.label;
+  if (dom.envLabel) dom.envLabel.textContent = tr(p.labelKey);
   if (dom.btnEnv) {
     dom.btnEnv.className = 'wiki-view-btn wiki-view-btn--env is-' + preset;
   }
@@ -645,17 +667,17 @@ async function buildOutfit() {
         group.add(mesh);
         if (canSkin) skinned.push({ mesh, geo, mat, skeletonBones: data.skeletonBones, boneToAnim: null });
       } catch (e) {
-        console.warn('部件加载失败', slotKey, item.name, e);
+        console.warn(tr('error.partLoad', { slot: slotKey, name: item.name }), e);
       }
     }
   } catch (e) {
-    console.error('换装失败', e);
+    console.error(tr('error.outfitBuild'), e);
   }
   if (token !== W.buildToken) return;
 
   animState.skinnedParts = skinned;
   if (skinned.length) {
-    try { await loadIdlePose(); } catch (e) { console.warn('站姿加载失败', e); }
+    try { await loadIdlePose(); } catch (e) { console.warn(tr('error.idlePose'), e); }
   }
   applyEnv(W.envPreset);
   rebuildShadow();
@@ -680,10 +702,11 @@ function buildCatBar() {
   for (const cat of CAT_ORDER) {
     const slot = W.data.slots.find(s => s.key === cat.id);
     const btn = document.createElement('button');
+    const label = tr(cat.labelKey);
     btn.className = 'wiki-cat-btn' + (cat.id === W.category ? ' is-active' : '');
     btn.dataset.cat = cat.id;
-    btn.title = cat.label;
-    btn.setAttribute('aria-label', cat.label);
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
     const img = document.createElement('img');
     img.alt = '';
     img.draggable = false;
@@ -703,7 +726,7 @@ function buildCatBar() {
     });
     dom.catBar.appendChild(btn);
   }
-  if (dom.headTitle) dom.headTitle.textContent = '服装 · 衣柜';
+  if (dom.headTitle) dom.headTitle.textContent = tr('panel.title');
   if (dom.catCount) {
     const slot = W.data.slots.find(s => s.key === W.category);
     dom.catCount.textContent = slot ? slot.items.length : 0;
@@ -743,7 +766,7 @@ function renderGrid() {
   if (!slice.length) {
     const p = document.createElement('p');
     p.className = 'wiki-grid-empty';
-    p.textContent = '没有找到物品';
+    p.textContent = tr('empty.noItems');
     dom.grid.appendChild(p);
     return;
   }
@@ -783,7 +806,7 @@ function renderWornList() {
   if (!worn.length) {
     const p = document.createElement('div');
     p.className = 'wiki-worn-empty';
-    p.textContent = '还没有穿上任何物品';
+    p.textContent = tr('empty.nothingWorn');
     dom.wornList.appendChild(p);
     return;
   }
@@ -802,16 +825,16 @@ function renderWornList() {
     const tag = document.createElement('span');
     tag.className = 'wiki-worn-cat';
     const cat = CAT_ORDER.find(c => c.id === item.type);
-    tag.textContent = cat ? cat.label : item.type;
+    tag.textContent = cat ? tr(cat.labelKey) : item.type;
     const name = document.createElement('span');
     name.className = 'wiki-worn-name';
-    name.textContent = item.none ? '（不穿）' : (item.label || item.name);
+    name.textContent = item.none ? tr('worn.none') : (item.label || item.name);
     info.appendChild(tag);
     info.appendChild(name);
     const remove = document.createElement('button');
     remove.className = 'wiki-worn-remove';
     remove.textContent = '×';
-    remove.title = '脱下';
+    remove.title = tr('worn.remove');
     remove.addEventListener('click', () => {
       delete W.worn[item.type];
       // 若为身体部件且无其他身体可选，回退默认
@@ -935,12 +958,12 @@ async function replacePart(slotKey, item) {
   let data, geo, canSkin, mat;
   try {
     data = await loadMeshParsed(item.meshFile);
-    if (!data.vertices || !data.vertices.length) { console.warn('部件无几何', slotKey, item.meshFile); return; }
+    if (!data.vertices || !data.vertices.length) { console.warn(tr('error.partNoGeometry', { slot: slotKey, mesh: item.meshFile })); return; }
     geo = buildGeometry(data);
     canSkin = !!(data.boneIndices && data.skeletonBones && data.skeletonBones.length);
     mat = await buildPartFor(item, canSkin, canSkin ? data.skeletonBones.length : 0, geo);
   } catch (e) {
-    console.warn('部件加载失败，保留旧部件', slotKey, item.name, e && e.message);
+    console.warn(tr('error.partLoadKept', { slot: slotKey, name: item.name }), e && e.message);
     return;
   }
   removePart(slotKey);
@@ -1078,8 +1101,21 @@ function bindTools() {
   });
 }
 
+/* ---------- 语言切换 ---------- */
+function refreshLanguage() {
+  if (!W.data) return;
+  buildCatBar();
+  renderGrid();
+  renderWornList();
+  const preset = ENV_PRESETS[W.envPreset] || ENV_PRESETS.day;
+  if (dom.envLabel) dom.envLabel.textContent = tr(preset.labelKey);
+}
+
 /* ---------- 启动 ---------- */
-function init() {
+async function init() {
+  if (window.SkyI18n) {
+    try { await window.SkyI18n.ready; } catch (error) { console.error('[i18n]', error); }
+  }
   dom.canvas = $('#canvas');
   dom.viewport = $('.wiki-cosm-viewport');
   dom.catBar = $('.wiki-cat-bar');
@@ -1101,6 +1137,12 @@ function init() {
   dom.catCount = $('#catCount');
   dom.panelCount = $('#panelCount');
   if (dom.panelCount) dom.panelCount.textContent = dom.catCount ? dom.catCount.textContent : '';
+  const langSelect = $('#langSelect');
+  if (langSelect && window.SkyI18n) {
+    langSelect.value = SkyI18n.getLang();
+    langSelect.addEventListener('change', () => { SkyI18n.setLang(langSelect.value); });
+  }
+  if (window.SkyI18n) SkyI18n.onChange(() => refreshLanguage());
   bindTools();
   tickFPS();
   bindGridScroll();
